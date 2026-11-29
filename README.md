@@ -57,9 +57,9 @@ Using the site at modmail.vulnradar.dev is covered by VulnRadar's [terms of serv
 
 ## License
 
-The code is licensed under GPL-3.0. See [LICENSE](LICENSE) for the full text.
+Copyright (C) 2026 the VulnRadar authors. Licensed under the GNU General Public License v3.0 only. The VulnRadar name and logo are not covered by this licence.
 
-The VulnRadar name and logo, including the logo files and images in `public/`, are not covered by that license. If you run your own copy, use your own name and logo.
+See [LICENSE](LICENSE) for the full text. The logo files and images in `public/` are part of that exception, so if you run your own copy, use your own name and logo.
 
 
 Made by [RejectModders](https://rejectmodders.dev). Hosted by [WSLATL](https://wslatl.com).
