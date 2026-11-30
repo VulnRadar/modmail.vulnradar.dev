@@ -17,7 +17,7 @@ const SECTIONS = [
   {
     title: "This site",
     questions: [
-      ["What can I search?", "The ticket name, the person who closed it and your username. Message text is not searched."],
+      ["What can I search?", "The ticket name, the person who closed it, and your username and Discord ID. Message text is not searched."],
       ["How do I get a copy?", "Export on the Tickets page downloads your tickets with their messages as a JSON file. If you have searched, it holds only the matching tickets."],
       ["Who can read my tickets?", "You and the admins of this site. An admin opening your ticket is written to an activity log."],
     ],
@@ -25,6 +25,7 @@ const SECTIONS = [
   {
     title: "Your data",
     questions: [
+      ["How long are my tickets kept?", "Until you ask for them to be deleted and an admin approves the request. Tickets are never removed automatically."],
       ["How do I delete it?", "Send a request on the Your data page. An admin reviews it. When it is approved, your tickets, messages and account are deleted from this site's database."],
       ["What is kept afterwards?", "The record of your request and the admin activity log, which include your Discord ID and username. Messages that are still on Discord are not touched."],
       ["Can I cancel a request?", "Not from this site. Ask staff through the bot before it is reviewed."],
