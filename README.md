@@ -35,6 +35,8 @@ For development, `npm run dev`. Before sending a change, run `npm test` and `npm
 
 Behind Cloudflare, let only Cloudflare reach the server (its IP ranges or a tunnel), otherwise the address header can be forged. Keep Cloudflare's "Remove visitor IP headers" setting off.
 
+In production, visitors who arrive over plain `http` are redirected to `https`. Your proxy must pass the public `Host` header on, and say how the visitor connected with `CF-Visitor` (Cloudflare sends it) or `X-Forwarded-Proto`. A proxy that handles TLS and sends neither would make the site redirect to itself.
+
 ## Layout
 
 | Folder | What is in it |
