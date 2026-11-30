@@ -1,6 +1,6 @@
 {
   "name": "vulnradar-modmail-web",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "license": "GPL-3.0-only",
   "description": "Web dashboard for VulnRadar ModMail: closed tickets, transcripts and data requests.",
   "private": true,
