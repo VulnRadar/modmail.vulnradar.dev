@@ -4,9 +4,9 @@ import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
 import { getAppUrl } from "@/lib/app-url"
-import { MAIN_SITE, SITE_NAME } from "@/lib/site"
+import { MAIN_SITE, OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site"
 
-export const metadata = { alternates: { canonical: "/" } }
+export const metadata = { alternates: { canonical: "/" }, openGraph: { ...OPEN_GRAPH, url: "/" } }
 
 const STEPS = [
   {
@@ -31,14 +31,19 @@ const EXAMPLE = [
 ]
 
 export default function HomePage() {
-  const organization = {
+  const structuredData = {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "VulnRadar",
-    url: MAIN_SITE,
-    logo: `${getAppUrl()}/apple-touch-icon.png`,
-    contactPoint: { "@type": "ContactPoint", url: `${MAIN_SITE}/contact`, contactType: "customer support" },
-    sameAs: ["https://github.com/VulnRadar"],
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "VulnRadar",
+        url: MAIN_SITE,
+        logo: `${getAppUrl()}/apple-touch-icon.png`,
+        contactPoint: { "@type": "ContactPoint", url: `${MAIN_SITE}/contact`, contactType: "customer support" },
+        sameAs: ["https://github.com/VulnRadar"],
+      },
+      { "@type": "WebSite", name: SITE_NAME, url: getAppUrl(), description: SITE_DESCRIPTION },
+    ],
   }
 
   return (
@@ -47,7 +52,7 @@ export default function HomePage() {
         type="application/ld+json"
         // Built from constants only; "<" is escaped so it cannot close the tag.
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organization).replaceAll("<", "\\u003c"),
+          __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c"),
         }}
       />
       <SiteHeader>
