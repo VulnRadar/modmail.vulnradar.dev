@@ -25,7 +25,7 @@ const SECTIONS = [
   {
     title: "Your data",
     questions: [
-      ["How long are my tickets kept?", "Until you ask for them to be deleted. Tickets are never removed automatically."],
+      ["How long are my tickets kept?", "Until you ask for them to be deleted and an admin approves the request. Tickets are never removed automatically."],
       ["How do I delete it?", "Send a request on the Your data page. An admin reviews it. When it is approved, your tickets, messages and account are deleted from this site's database."],
       ["What is kept afterwards?", "The record of your request and the admin activity log, which include your Discord ID and username. Messages that are still on Discord are not touched."],
       ["Can I cancel a request?", "Not from this site. Ask staff through the bot before it is reviewed."],
