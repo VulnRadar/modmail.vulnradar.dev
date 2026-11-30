@@ -5,12 +5,15 @@ import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { Button } from "@/components/ui/button"
 import { loginErrorMessage } from "@/lib/login-errors"
-import { MAIN_SITE } from "@/lib/site"
+import { MAIN_SITE, OPEN_GRAPH } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "Sign in",
   description: "Sign in with Discord to read your closed ModMail tickets.",
   alternates: { canonical: "/login" },
+  openGraph: { ...OPEN_GRAPH, url: "/login" },
+  // A sign-in form has nothing to find in a search.
+  robots: { index: false, follow: true },
 }
 
 const link = "rounded-sm text-primary underline underline-offset-4"

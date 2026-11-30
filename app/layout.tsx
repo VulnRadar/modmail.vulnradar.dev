@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import type { Metadata, Viewport } from "next"
 import { ThemeProvider } from "@/components/theme-provider"
 import { getAppUrl } from "@/lib/app-url"
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site"
+import { OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site"
 import "./globals.css"
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  openGraph: { siteName: SITE_NAME, type: "website", images: ["/og.png"] },
+  openGraph: OPEN_GRAPH,
   twitter: { card: "summary_large_image", images: ["/og.png"] },
   icons: {
     icon: [
