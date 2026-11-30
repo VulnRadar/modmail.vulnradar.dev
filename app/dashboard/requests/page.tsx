@@ -18,7 +18,7 @@ export default async function RequestsPage() {
     <>
       <PageHeader
         title="Your data"
-        description="Ask for everything this site holds about you to be deleted."
+        description="Your tickets are kept until you ask for them to be deleted. They are never removed automatically."
       />
       <Panel className="space-y-4 p-4 sm:p-6">
         <h2 className="text-base font-semibold tracking-tight">What gets deleted</h2>
