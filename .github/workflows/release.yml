@@ -1,0 +1,51 @@
+name: Release gate
+
+# A release must not ship a package with a high or critical advisory. When a
+# release is published, this audits the lockfile at its tag. If it fails, the
+# release is turned back into a draft, so it stops being published.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to audit, such as v2.0.2
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit the lockfile this release ships
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # only to turn a failing release back into a draft
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Accept only a version tag
+        run: |
+          printf '%s' "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::Not a version tag"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Audit
+        id: audit
+        run: npm audit --package-lock-only --audit-level=high
+        continue-on-error: true
+      - name: Take the release back to a draft
+        if: steps.audit.outcome == 'failure' && github.event_name == 'release'
+        run: gh release edit "$TAG" --draft --repo "$GITHUB_REPOSITORY"
+      - name: Fail when advisories are open
+        if: steps.audit.outcome == 'failure'
+        run: |
+          echo "::error::$TAG has a high or critical advisory in its lockfile"
+          exit 1

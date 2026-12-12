@@ -6,9 +6,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-  # A new advisory or deprecation can appear without a commit.
+  # A new advisory or deprecation can appear without a commit, so this runs daily.
   schedule:
-    - cron: "23 5 * * 1"
+    - cron: "23 5 * * *"
 
 permissions:
   contents: read
@@ -40,6 +40,7 @@ jobs:
             echo "::error::A package in the lockfile is deprecated"
             exit 1
           fi
+      # Fails on any advisory, so a high or critical one can never be merged or released.
       - run: npm audit
       - run: npm run typecheck
       - run: npm test
