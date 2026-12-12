@@ -38,7 +38,7 @@ export async function logActivity({
   adminUsername: string
   adminAvatar?: string | null
   actionType: ActionType
-  actionDetails?: any
+  actionDetails?: unknown
   targetUserId?: string
   targetUsername?: string
   ipAddress?: string
@@ -97,7 +97,7 @@ export async function getActivityLogs({
     SELECT * FROM activity_logs
     WHERE 1=1
   `
-  const params: any[] = []
+  const params: unknown[] = []
   let paramIndex = 1
 
   if (adminId) {
