@@ -42,6 +42,7 @@ jobs:
           fi
       # Fails on any advisory, so a high or critical one can never be merged or released.
       - run: npm audit
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

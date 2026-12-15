@@ -38,13 +38,13 @@ export async function getClient(): Promise<PoolClient> {
 }
 
 // Helper for single queries
-export async function query<T = any>(text: string, params?: any[]): Promise<T[]> {
+export async function query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T[]> {
   const result = await pool.query(text, params)
   return result.rows as T[]
 }
 
 // Helper for single row queries
-export async function queryOne<T = any>(text: string, params?: any[]): Promise<T | null> {
+export async function queryOne<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T | null> {
   const rows = await query<T>(text, params)
   return rows[0] || null
 }
