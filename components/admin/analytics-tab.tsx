@@ -12,7 +12,7 @@ function Bars({ title, rows }: { title: string; rows: Count[] }) {
   const most = Math.max(1, ...rows.map((row) => row.count))
   return (
     <Panel className="p-4 sm:p-5">
-      <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+      <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
       {rows.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">No tickets yet.</p>
       ) : (
@@ -37,7 +37,7 @@ function Daily({ days }: { days: Count[] }) {
   const total = days.reduce((sum, day) => sum + day.count, 0)
   return (
     <Panel className="p-4 sm:p-5">
-      <h2 className="text-base font-semibold tracking-tight">Closed each day, last 30 days</h2>
+      <h2 className="text-base font-semibold tracking-tight text-foreground">Closed each day, last 30 days</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         {plural(total, "ticket")} in total. Most in one day: {total === 0 ? 0 : most}.
       </p>

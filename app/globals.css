@@ -15,25 +15,27 @@
   --primary: 213 94% 68%;
   --primary-foreground: 220 20% 10%;
   /* The brand blue is too pale to read as text on a light page. */
-  --primary-text: 213 94% 34%;
+  --primary-text: 213 94% 38%;
   --secondary: 213 20% 87%;
   --secondary-foreground: 220 15% 15%;
   --muted: 213 18% 85%;
-  --muted-foreground: 220 12% 32%;
+  --muted-foreground: 220 12% 35%;
   --accent: 213 18% 81%;
   --accent-foreground: 220 15% 12%;
-  --destructive: 0 74% 40%;
+  --destructive: 0 74% 44%;
   --destructive-foreground: 0 0% 100%;
   --border: 213 16% 78%;
-  --input: 213 16% 46%;
-  --ring: 213 90% 35%;
+  --input: 213 16% 48%;
+  --ring: 220 12% 30%;
   --success: 142 71% 22%;
   --warning: 38 92% 25%;
   --radius: 0.5rem;
+  --tile-base: var(--background);
   --tile-alt: 213 22% 95%;
   --tile-contrast: 213 20% 82%;
-  --tile-contrast-muted: 220 12% 28%;
-  --tile-contrast-link: 213 94% 28%;
+  --tile-contrast-foreground: 220 20% 10%;
+  --tile-contrast-muted: 220 12% 34%;
+  --tile-contrast-link: 213 94% 34%;
   --tile-contrast-border: 213 15% 68%;
   --tile-contrast-surface: 213 20% 88%;
 }
@@ -58,12 +60,14 @@
   --destructive-foreground: 0 0% 100%;
   --border: 224 15% 16%;
   --input: 224 12% 48%;
-  --ring: 213 94% 68%;
+  --ring: 210 10% 60%;
   --success: 142 70% 45%;
   --warning: 38 92% 50%;
+  --tile-base: var(--background);
   --tile-alt: 224 18% 9%;
   --tile-contrast: 224 14% 15%;
-  --tile-contrast-muted: 215 14% 68%;
+  --tile-contrast-foreground: 210 20% 95%;
+  --tile-contrast-muted: 215 14% 64%;
   --tile-contrast-link: 213 94% 68%;
   --tile-contrast-border: 224 11% 28%;
   --tile-contrast-surface: 224 13% 20%;
@@ -106,9 +110,55 @@
     @apply bg-background text-foreground antialiased;
   }
 
-  :focus-visible {
-    outline: 2px solid hsl(var(--ring));
-    outline-offset: 2px;
+  /* Focus is a neutral grey, never the brand blue, as on vulnradar.dev. */
+  :focus-visible:not(
+      :is(
+        textarea,
+        select,
+        [contenteditable]:not([contenteditable="false"]),
+        input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="range"],
+          [type="file"],
+          [type="button"],
+          [type="submit"],
+          [type="reset"],
+          [type="image"],
+          [type="color"]
+        )
+      )
+    ) {
+    @apply outline-hidden ring-2 ring-ring ring-inset;
+  }
+
+  /* Text fields draw no ring: they show focus with their own border
+     (focus-visible:border-foreground/35) and the caret. */
+  textarea:focus-visible,
+  select:focus-visible,
+  [contenteditable]:not([contenteditable="false"]):focus-visible,
+  input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="file"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="image"],
+      [type="color"]
+    ):focus-visible {
+    @apply outline-hidden;
+  }
+
+  /* The inset ring is drawn on the button's own fill, so a grey ring would
+     vanish on blue or red. These two re-point it to the text colour that is
+     already legible on the fill. */
+  .bg-primary:focus-visible {
+    --ring: var(--primary-foreground);
+  }
+  .bg-destructive:focus-visible {
+    --ring: var(--destructive-foreground);
   }
 
   p {
@@ -117,6 +167,10 @@
 }
 
 /* Full-width section surfaces: a change of surface separates sections. */
+.tile-base {
+  background-color: hsl(var(--tile-base));
+}
+
 .tile-alt {
   background-color: hsl(var(--tile-alt));
 }
@@ -131,6 +185,7 @@
   --secondary: var(--tile-contrast-surface);
   --accent: var(--tile-contrast-surface);
   --primary-text: var(--tile-contrast-link);
+  --foreground: var(--tile-contrast-foreground);
   background-color: hsl(var(--tile-contrast));
 }
 

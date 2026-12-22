@@ -12,7 +12,7 @@ export async function RequestsTab() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold tracking-tight">Waiting for review</h2>
+      <h2 className="text-lg font-semibold tracking-tight text-foreground">Waiting for review</h2>
       {pending.length === 0 ? (
         <EmptyState icon={Inbox} title="Nothing is waiting" />
       ) : (
@@ -39,7 +39,7 @@ export async function RequestsTab() {
 
       {reviewed.length > 0 && (
         <>
-          <h2 className="pt-2 text-lg font-semibold tracking-tight">Recent decisions</h2>
+          <h2 className="pt-2 text-lg font-semibold tracking-tight text-foreground">Recent decisions</h2>
           <Panel aria-label="Recent decisions">
             <ul className="divide-y divide-border/50">
               {reviewed.map((request) => (

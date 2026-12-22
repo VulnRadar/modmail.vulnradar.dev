@@ -21,7 +21,7 @@ export default async function RequestsPage() {
         description="Your tickets are kept until you ask for them to be deleted and an admin approves. They are never removed automatically."
       />
       <Panel className="space-y-4 p-4 sm:p-6">
-        <h2 className="text-base font-semibold tracking-tight">What gets deleted</h2>
+        <h2 className="text-base font-semibold tracking-tight text-foreground">What gets deleted</h2>
         <p className="max-w-2xl text-sm text-muted-foreground">
           Your closed tickets and their messages, your account on this site and
           your sign-ins. The record of the request and the admin activity log are

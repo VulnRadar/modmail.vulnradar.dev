@@ -51,7 +51,7 @@ export default function HelpPage() {
       <div className="space-y-4">
         {SECTIONS.map((section) => (
           <Panel key={section.title} className="p-4 sm:p-6">
-            <h2 className="text-base font-semibold tracking-tight">{section.title}</h2>
+            <h2 className="text-base font-semibold tracking-tight text-foreground">{section.title}</h2>
             <dl className="mt-2 divide-y divide-border/50">
               {section.questions.map(([question, answer]) => (
                 <div key={question} className="grid gap-1 py-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-6">
