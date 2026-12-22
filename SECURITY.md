@@ -6,7 +6,7 @@ Only the latest release receives security fixes.
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a security problem.
+Please do not open a public issue for a security problem. Reports go to VulnRadar, which is operated by WSLATL LLC.
 
 Email **security@vulnradar.dev** with the subject `[SECURITY] <short description>`. Once private vulnerability reporting is switched on for this repository, you can use that instead.
 

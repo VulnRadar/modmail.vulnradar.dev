@@ -71,5 +71,4 @@ Copyright (C) 2026 the VulnRadar authors. Licensed under the GNU General Public 
 
 See [LICENSE](LICENSE) for the full text. The logo files and images in `public/` are part of that exception, so if you run your own copy, use your own name and logo.
 
-
-Made by [RejectModders](https://rejectmodders.dev). Hosted by [WSLATL](https://wslatl.com).
+VulnRadar, operated by [WSLATL LLC](https://wslatl.com) (a Missouri limited liability company, doing business as VulnRadar). Made by [RejectModders](https://rejectmodders.dev).
