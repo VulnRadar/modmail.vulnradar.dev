@@ -15,13 +15,13 @@ export function SiteFooter() {
     <footer className="mt-auto border-t border-border/50">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>
-          Made by{" "}
+          VulnRadar is operated by{" "}
+          <a className={inline} href="https://wslatl.com">
+            WSLATL LLC
+          </a>
+          . Made by{" "}
           <a className={inline} href="https://rejectmodders.dev">
             RejectModders
-          </a>
-          . Hosted by{" "}
-          <a className={inline} href="https://wslatl.com">
-            WSLATL
           </a>
           . Not affiliated with Discord.
         </p>

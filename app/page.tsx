@@ -37,6 +37,7 @@ export default function HomePage() {
       {
         "@type": "Organization",
         name: "VulnRadar",
+        legalName: "WSLATL LLC",
         url: MAIN_SITE,
         logo: `${getAppUrl()}/apple-touch-icon.png`,
         contactPoint: { "@type": "ContactPoint", url: `${MAIN_SITE}/contact`, contactType: "customer support" },
