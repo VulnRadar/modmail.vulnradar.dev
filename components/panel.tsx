@@ -24,7 +24,7 @@ export function PageHeader({
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-balance break-words text-xl font-semibold tracking-tight sm:text-2xl">
+        <h1 className="text-balance break-words text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
           {title}
         </h1>
         {description && (

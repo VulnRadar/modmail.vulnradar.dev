@@ -31,7 +31,7 @@ export default async function LoginPage({
       <main id="content" className="flex flex-1 items-center justify-center px-4 py-16">
         <Panel className="w-full max-w-md p-6 sm:p-8">
           <Lockup className="mx-auto mb-6 h-9 w-auto" />
-          <h1 className="text-center text-xl font-semibold tracking-tight sm:text-2xl">
+          <h1 className="text-center text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             Sign in to ModMail
           </h1>
           <p className="mt-2 text-center text-sm text-muted-foreground">

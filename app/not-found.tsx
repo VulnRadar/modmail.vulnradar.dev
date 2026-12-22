@@ -11,7 +11,7 @@ export default function NotFound() {
       className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center"
     >
       <Brand />
-      <h1 className="text-lg font-semibold">This page does not exist</h1>
+      <h1 className="text-lg font-semibold text-foreground">This page does not exist</h1>
       <p className="max-w-sm text-sm text-muted-foreground">
         The address may be wrong, or the ticket was deleted or belongs to someone
         else.

@@ -42,7 +42,7 @@ export async function TicketsTab({
             All users
           </Link>
         </Button>
-        <h2 className="break-words text-lg font-semibold tracking-tight">
+        <h2 className="break-words text-lg font-semibold tracking-tight text-foreground">
           Tickets from {name}
         </h2>
         <TicketList

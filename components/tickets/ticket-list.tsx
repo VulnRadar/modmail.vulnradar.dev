@@ -14,7 +14,7 @@ import {
 } from "@/lib/tickets"
 
 const field =
-  "h-11 rounded-md border border-input bg-background px-3 text-base sm:h-10 sm:text-sm"
+  "h-11 rounded-md border border-input bg-background px-3 text-base transition-colors focus-visible:border-foreground/35 sm:h-10 sm:text-sm"
 
 export function TicketList({
   tickets,
