@@ -5,9 +5,10 @@
   "description": "Web dashboard for VulnRadar ModMail: closed tickets, transcripts and data requests.",
   "private": true,
   "scripts": {
+    "prebuild": "node scripts/update.mjs",
     "build": "next build",
     "dev": "next dev",
-    "start": "next start",
+    "start": "node scripts/start.mjs",
     "lint": "eslint .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

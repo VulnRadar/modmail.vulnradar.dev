@@ -23,6 +23,14 @@ npm start
 
 For development, `npm run dev`. Before sending a change, run `npm test` and `npm run typecheck`.
 
+## Updating a server
+
+`npm start` listens on the port in `PORT`, then `SERVER_PORT` (set by Pterodactyl), then the file `.port`, then 3000.
+
+To move a server to a release, put its version in a file called `.update-to` in the site folder (for example `v2.0.4`, or set `MODMAIL_UPDATE_TO`) and restart. The first step of `npm run build` checks that the tag is signed by the maintainer and shown as verified by GitHub, downloads that exact commit, replaces the site's files (never `.env*`, `node_modules` or `.next`), runs `npm ci`, and lets the build and start go on. It needs only Node, npm and `tar`, so it works in a Pterodactyl egg that runs `npm install; npm run build && npm run start`. If anything fails, or the server is stopped in the middle, the old files and packages are put back (at the next start in the second case) and the old version runs. To go back, put an older version in `.update-to`; only releases that carry the updater are accepted. The first update on a server has no list of the old release's files, so it adds and replaces files but does not remove any.
+
+If the start script was edited to include a port (`next start -p 25568`), the updater saves that port in `.port` before replacing the files. When installing it for the first time by hand, create `.port` yourself first.
+
 ## Configuration
 
 | Variable | What it is |
