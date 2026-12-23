@@ -126,6 +126,15 @@ describe("a stopped or failed update", () => {
     rmSync(dir, { recursive: true, force: true })
   })
 
+  it("is undone even when the stop left a read-only half copy behind", () => {
+    const { dir, read } = stoppedSite()
+    mkdirSync(join(dir, ".update-tmp"))
+    writeFileSync(join(dir, ".update-tmp/part"), "half", { mode: 0o444 })
+    expect(recoverInterrupted(dir, () => {})).toBe(true)
+    expect(read("package.json")).toBe("OLD")
+    rmSync(dir, { recursive: true, force: true })
+  })
+
   it("is undone at the next start, before anything else", () => {
     const { dir, read } = stoppedSite()
     const messages: string[] = []

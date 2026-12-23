@@ -110,6 +110,8 @@ export function blockedPath(dir, files) {
 function copyFiles(dir, from, to, files) {
   const part = join(dir, ".update-tmp", "part")
   mkdirSync(join(part, ".."), { recursive: true })
+  // A stop can leave a read-only one behind, which could not be written over.
+  rmSync(part, { force: true })
   for (const file of files) {
     mkdirSync(join(to, file, ".."), { recursive: true })
     copyFileSync(join(from, file), part)
