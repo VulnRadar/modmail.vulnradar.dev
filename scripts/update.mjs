@@ -16,8 +16,9 @@
 // panel's Stop button) is undone the same way at the next start.
 import { spawnSync } from "node:child_process"
 import {
-  cpSync,
+  copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   readdirSync,
@@ -88,22 +89,48 @@ export function filesToPrune(previous, next) {
   return previous.filter((file) => !keep.has(file) && !isKept(file))
 }
 
-function copyFiles(from, to, files) {
+// The first path that cannot be replaced and put back safely: a link, or a file
+// where a folder is needed (or the other way round). Writing through a link
+// would change files outside the backup.
+export function blockedPath(dir, files) {
+  for (const file of files) {
+    const parts = file.split("/")
+    for (let length = 1; length <= parts.length; length++) {
+      const path = parts.slice(0, length).join("/")
+      const found = lstatSync(join(dir, path), { throwIfNoEntry: false })
+      if (!found) break
+      if (length < parts.length ? !found.isDirectory() : !found.isFile()) return path
+    }
+  }
+  return null
+}
+
+// Each file is copied aside and then renamed over the old one, so a stop never
+// leaves half a package.json, which would keep npm from ever running this again.
+function copyFiles(dir, from, to, files) {
+  const part = join(dir, ".update-tmp", "part")
+  mkdirSync(join(part, ".."), { recursive: true })
   for (const file of files) {
     mkdirSync(join(to, file, ".."), { recursive: true })
-    cpSync(join(from, file), join(to, file))
+    copyFileSync(join(from, file), part)
+    renameSync(part, join(to, file))
   }
+}
+
+function sameFile(a, b) {
+  return existsSync(a) && existsSync(b) && readFileSync(a).equals(readFileSync(b))
 }
 
 // Undoes a half-done update from what `.update-pending` recorded: files the
 // update added are removed, files it replaced or removed come back from the
 // backup, the old file list is restored, and the old packages are moved back.
+// Files that never changed are left alone, so one that cannot be written does not block the rest.
 export function rollback(dir, state) {
   const backup = join(dir, ".update-backup")
   const wrote = new Set(state.incoming)
   const touched = state.current.filter((file) => wrote.has(file) || state.pruned.includes(file))
   for (const file of state.incoming) if (!state.current.includes(file)) rmSync(join(dir, file), { force: true })
-  copyFiles(backup, dir, touched)
+  copyFiles(dir, backup, dir, touched.filter((file) => !sameFile(join(backup, file), join(dir, file))))
   const manifest = join(dir, ".update-manifest.json")
   if (state.previousManifest === null) rmSync(manifest, { force: true })
   else writeFileSync(manifest, state.previousManifest)
@@ -226,25 +253,35 @@ export async function update({ dir = process.cwd(), env = process.env, log = con
     const incoming = walk(join(tmp, "src"))
     const previousManifest = existsSync(manifestPath) ? readFileSync(manifestPath, "utf8") : null
     const pruned = filesToPrune(previousManifest ? JSON.parse(previousManifest).files : [], incoming).filter((file) => current.includes(file))
+    const blocked = blockedPath(dir, [...incoming, ...pruned])
+    if (blocked) throw new Error(`"${blocked}" in the site folder is a link, or a file where the release has a folder (or the other way round). Move it away first`)
     rmSync(backup, { recursive: true, force: true })
     mkdirSync(backup, { recursive: true })
-    copyFiles(dir, backup, current.filter((file) => incoming.includes(file) || pruned.includes(file)))
+    copyFiles(dir, dir, backup, current.filter((file) => incoming.includes(file) || pruned.includes(file)))
 
     // Recorded before anything changes, so a stop at any point can be undone at the next start.
     state = { current, incoming, pruned, previousManifest }
     // Moved into place whole: a note cut off half way could not be read back.
     writeFileSync(join(tmp, "pending"), JSON.stringify(state))
     renameSync(join(tmp, "pending"), pendingPath)
-    copyFiles(join(tmp, "src"), dir, incoming)
+
+    // The old packages are moved aside, not deleted, so a failed install can put them back at once.
+    // This comes first: the egg's own `npm install` runs before the undo and would change them.
+    if (existsSync(join(dir, "node_modules"))) renameSync(join(dir, "node_modules"), join(backup, "node_modules"))
+    copyFiles(dir, join(tmp, "src"), dir, incoming)
     for (const file of pruned) rmSync(join(dir, file), { force: true })
     writeFileSync(manifestPath, JSON.stringify({ version: next.version, files: incoming }))
 
-    // The old packages are moved aside, not deleted, so a failed install can put them back at once.
-    if (existsSync(join(dir, "node_modules"))) renameSync(join(dir, "node_modules"), join(backup, "node_modules"))
     run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: dir, stdio: "inherit", env: { ...env, MODMAIL_UPDATE_TO: "" } })
 
     rmSync(pendingPath, { force: true })
-    rmSync(join(backup, "node_modules"), { recursive: true, force: true })
+    // The update is complete: a problem while cleaning up must not undo it.
+    state = null
+    try {
+      rmSync(join(backup, "node_modules"), { recursive: true, force: true })
+    } catch (error) {
+      log(`[update] Could not delete the old packages in .update-backup: ${error.message}`)
+    }
     log(`[update] Now on ${tag} (${commit.slice(0, 7)}). The build and start come next.`)
     return "updated"
   } catch (error) {
