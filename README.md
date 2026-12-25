@@ -7,6 +7,8 @@
 
 # VulnRadar ModMail website
 
+[![modmail.vulnradar.dev security badge](https://vulnradar.dev/api/badge/e5a0454c8b557afb2851e8ea08f745cc3e2b8de3c3f378b2400c8d84d3d75414)](https://vulnradar.dev/shared/e5a0454c8b557afb2851e8ea08f745cc3e2b8de3c3f378b2400c8d84d3d75414)
+
 The website for VulnRadar's ModMail bot at [modmail.vulnradar.dev](https://modmail.vulnradar.dev). People read, search and download their closed tickets and can ask for their data to be deleted. Admins see every ticket, figures, deletion requests and an activity log.
 
 The bot writes the tickets into PostgreSQL; this site reads them. The two never call each other.
