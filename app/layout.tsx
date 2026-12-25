@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import type { Metadata, Viewport } from "next"
+import { headers } from "next/headers"
 import { ThemeProvider } from "@/components/theme-provider"
 import { getAppUrl } from "@/lib/app-url"
 import { OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site"
@@ -28,9 +29,12 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  // Reading the headers also makes every page render per request, which the nonce needs.
+  const nonce = (await headers()).get("x-nonce") ?? undefined
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
@@ -39,6 +43,7 @@ export default function RootLayout({
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
+          nonce={nonce}
         >
           <a
             href="#content"
