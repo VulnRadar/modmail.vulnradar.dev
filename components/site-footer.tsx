@@ -5,6 +5,7 @@ const LINKS = [
   ["Privacy", `${MAIN_SITE}/legal/privacy`],
   ["Terms", `${MAIN_SITE}/legal/terms`],
   ["Contact", `${MAIN_SITE}/contact`],
+  ["llms.txt", "/llms.txt"],
 ] as const
 
 const inline =
