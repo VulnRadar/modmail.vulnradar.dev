@@ -1,0 +1,48 @@
+# VulnRadar ModMail
+
+> VulnRadar ModMail is the Discord support system for VulnRadar, a web vulnerability scanner. People send a bot a direct message, staff answer from a private ticket channel, and closed tickets can be read on this website.
+
+ModMail has two parts, both free and open source under GPL-3.0-only: a Discord bot, and this website. The bot saves closed tickets in a PostgreSQL database and the website reads them. It has no paid plan. It is made by RejectModders, and VulnRadar is operated by WSLATL LLC. It is not affiliated with Discord.
+
+## How a ticket works
+
+1. A person sends the bot a direct message and picks a type: General Inquiries, Technical Support, Project Discussion or Other inquiries.
+2. The bot opens a private channel for staff. Messages are passed both ways, so the person stays in their direct messages.
+3. When staff close the ticket, the bot saves the conversation, sends the person a link to it and deletes the channel.
+
+To get support, message the bot from [VulnRadar's Discord server](https://discord.gg/are5EbWwUj) or use the [contact page](https://vulnradar.dev/contact).
+
+## What the website does
+
+- People sign in with Discord and can search and read their own closed tickets, and download them as JSON. The site reads their Discord user ID, username and avatar.
+- They can ask for their tickets and account to be deleted. An admin reviews each request.
+- Admins can read every ticket. Opening someone's ticket is written to an activity log.
+- Tickets are private. Only the home page, the sign-in page and this file are public.
+
+## Bot commands
+
+- `/modmail close`: staff close the ticket and save its transcript. The Close ticket button does the same.
+- `/modmail note`: staff leave a note in the ticket channel. The person never sees it, and it is not saved in the transcript.
+- `/owner`: bot owners get a control panel, blacklists and signed updates.
+
+## Running your own copy
+
+Each copy of the bot handles tickets for one Discord server, so other communities run their own copy.
+
+- The bot needs Python 3.12, uv, PostgreSQL and a Discord application with the Presence, Server Members and Message Content intents.
+- The website is a separate app. It needs Node.js 22.12 or later, the bot's database and a Discord application for sign-in.
+- The VulnRadar name and logo are not covered by the licence, so use your own.
+
+## Links
+
+- [Home page](https://modmail.vulnradar.dev/): what ModMail is and how a ticket works
+- [Sign in](https://modmail.vulnradar.dev/login): read your closed tickets
+- [Bot source and setup](https://github.com/VulnRadar/ModMail-Bot): the Discord bot
+- [Website source and setup](https://github.com/VulnRadar/modmail.vulnradar.dev): this website
+- [VulnRadar](https://vulnradar.dev): the vulnerability scanner ModMail supports
+
+## Optional
+
+- [Bot deployment guide](https://github.com/VulnRadar/ModMail-Bot/blob/main/docs/deployment.md): running the bot on a server
+- [Terms of service](https://vulnradar.dev/legal/terms)
+- [Privacy policy](https://vulnradar.dev/legal/privacy)
