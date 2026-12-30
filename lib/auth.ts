@@ -13,31 +13,17 @@ export interface AuthSession {
   isAdmin: boolean
 }
 
+// Null means nobody is signed in. A database error is thrown instead, so a
+// short outage shows the error page and does not look like being signed out.
 export async function getAuthSession(): Promise<AuthSession | null> {
-  try {
-    const cookieStore = await cookies()
-    const sessionId = cookieStore.get(getSessionCookieName())?.value
-    
-    if (!sessionId) {
-      return null
-    }
-    
-    const session = await getSession(sessionId)
-    
-    if (!session) {
-      return null
-    }
-    
-    const isAdmin = await isUserAdmin(session.user_id)
-    
-    return {
-      user: session.user,
-      isAdmin,
-    }
-  } catch (error) {
-    console.error("Error getting auth session:", error)
-    return null
-  }
+  const cookieStore = await cookies()
+  const sessionId = cookieStore.get(getSessionCookieName())?.value
+  if (!sessionId) return null
+
+  const session = await getSession(sessionId)
+  if (!session) return null
+
+  return { user: session.user, isAdmin: await isUserAdmin(session.user_id) }
 }
 
 export async function requireAuth(): Promise<AuthSession> {
