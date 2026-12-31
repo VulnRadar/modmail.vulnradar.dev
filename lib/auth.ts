@@ -26,26 +26,6 @@ export async function getAuthSession(): Promise<AuthSession | null> {
   return { user: session.user, isAdmin: await isUserAdmin(session.user_id) }
 }
 
-export async function requireAuth(): Promise<AuthSession> {
-  const session = await getAuthSession()
-  
-  if (!session) {
-    throw new Error("Unauthorized")
-  }
-  
-  return session
-}
-
-export async function requireAdmin(): Promise<AuthSession> {
-  const session = await requireAuth()
-  
-  if (!session.isAdmin) {
-    throw new Error("Forbidden - Admin access required")
-  }
-  
-  return session
-}
-
 export function setSessionCookie(sessionId: string, expiresAt: Date) {
   // This function is used in route handlers
   return {
