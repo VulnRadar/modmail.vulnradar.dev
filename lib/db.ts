@@ -32,11 +32,6 @@ const pool = new Pool({
   connectionTimeoutMillis: 2000,
 })
 
-// Helper to get a client from the pool
-export async function getClient(): Promise<PoolClient> {
-  return pool.connect()
-}
-
 // Helper for single queries
 export async function query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T[]> {
   const result = await pool.query(text, params)

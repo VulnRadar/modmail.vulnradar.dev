@@ -94,31 +94,3 @@ export function getAvatarUrl(user: DiscordUser): string | null {
   const extension = user.avatar.startsWith("a_") ? "gif" : "png"
   return `${DISCORD_CDN}/avatars/${user.id}/${user.avatar}.${extension}`
 }
-
-export async function refreshAccessToken(refreshToken: string): Promise<DiscordTokenResponse> {
-  const clientId = process.env.DISCORD_CLIENT_ID
-  const clientSecret = process.env.DISCORD_CLIENT_SECRET
-  
-  if (!clientId || !clientSecret) {
-    throw new Error("Discord OAuth credentials not configured")
-  }
-  
-  const response = await fetch(`${DISCORD_API_BASE}/oauth2/token`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      grant_type: "refresh_token",
-      refresh_token: refreshToken,
-    }),
-  })
-  
-  if (!response.ok) {
-    throw new Error("Failed to refresh token")
-  }
-  
-  return response.json()
-}
