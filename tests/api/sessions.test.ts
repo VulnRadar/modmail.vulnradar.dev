@@ -48,6 +48,12 @@ describe("session cookie", () => {
     expect(await getAuthSession()).toBeNull()
     expect(db.getSession).not.toHaveBeenCalled()
   })
+
+  it("does not take a database error for being signed out", async () => {
+    jar.set("session", "abc")
+    db.getSession.mockRejectedValue(new Error("db down"))
+    await expect(getAuthSession()).rejects.toThrow("db down")
+  })
 })
 
 describe("POST /api/auth/logout", () => {

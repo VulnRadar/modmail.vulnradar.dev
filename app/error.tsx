@@ -3,7 +3,7 @@
 import { Brand } from "@/components/brand"
 import { Button } from "@/components/ui/button"
 
-export default function ErrorPage({ reset }: { reset: () => void }) {
+export default function ErrorPage({ retry }: { retry: () => void }) {
   return (
     <main
       id="content"
@@ -15,7 +15,7 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
         Nothing was changed. Try again, and if it keeps failing tell staff
         through the bot.
       </p>
-      <Button onClick={reset}>Try again</Button>
+      <Button onClick={() => retry()}>Try again</Button>
     </main>
   )
 }
