@@ -1,0 +1,11 @@
+{
+  "name": "site-checks",
+  "private": true,
+  "description": "Kept apart from the site, so a server that runs npm install does not download a browser tool.",
+  "type": "module",
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "lighthouse": "13.9.1",
+    "puppeteer-core": "26.3.0"
+  }
+}

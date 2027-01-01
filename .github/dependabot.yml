@@ -29,6 +29,19 @@ updates:
         update-types:
           - "minor"
           - "patch"
+  # The browser tools of the site checks, which the site itself never installs.
+  - package-ecosystem: "npm"
+    directory: "/.github/site-checks"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Chicago"
+    cooldown:
+      default-days: 3
+    groups:
+      site-checks:
+        patterns: ["*"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
