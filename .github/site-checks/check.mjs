@@ -45,6 +45,35 @@ const SIZES = {
   desktop: { width: 1280, height: 800 },
 }
 
+const violations = (page) =>
+  page.evaluate(async () =>
+    (await window.axe.run()).violations.map(
+      (rule) => `${rule.impact} ${rule.id}: ${rule.help} (${rule.nodes.map((node) => node.target).join(", ")})`,
+    ),
+  )
+
+// Opens the first "are you sure?" pop-up and closes it with the keyboard.
+// Nothing is confirmed.
+const DIALOG_BUTTON = 'button[aria-haspopup="dialog"]:not([disabled])'
+let dialogs = 0
+async function checkDialog(page) {
+  dialogs++
+  await page.click(DIALOG_BUTTON)
+  const dialog = await page.waitForSelector('[role="alertdialog"]', { visible: true, timeout: 5000 }).catch(() => null)
+  if (!dialog) return ["the pop-up did not open"]
+  // Mid-fade colours would fail the contrast rule.
+  await page.waitForFunction(() => document.getAnimations().length === 0, { timeout: 5000 })
+
+  const found = (await violations(page)).map((text) => `pop-up: ${text}`)
+  if (!(await dialog.evaluate((node) => node.contains(document.activeElement)))) found.push("pop-up: focus stays behind it")
+  await page.keyboard.press("Escape")
+  const closed = await page.waitForSelector('[role="alertdialog"]', { hidden: true, timeout: 5000 }).catch(() => "open")
+  if (closed === "open") return [...found, "pop-up: Escape does not close it"]
+  const returned = (button) => document.activeElement === document.querySelector(button)
+  await page.waitForFunction(returned, { timeout: 2000 }, DIALOG_BUTTON).catch(() => found.push("pop-up: focus does not return to its button"))
+  return found
+}
+
 async function checkPage(browser, axe, theme, size, [path, session, status = 200]) {
   const context = await browser.createBrowserContext()
   try {
@@ -76,13 +105,12 @@ async function checkPage(browser, axe, theme, size, [path, session, status = 200
     const seen = await page.evaluate(async () => ({
       dark: document.documentElement.classList.contains("dark"),
       extra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      violations: (await window.axe.run()).violations.map(
-        (rule) => `${rule.impact} ${rule.id}: ${rule.help} (${rule.nodes.map((node) => node.target).join(", ")})`,
-      ),
     }))
+    found.push(...(await violations(page)))
     if (seen.dark !== (theme === "dark")) found.push(`not in the ${theme} theme`)
     if (seen.extra > 0) found.push(`scrolls sideways by ${seen.extra}px`)
-    report(`${theme} ${size} ${path}${session ? ` as ${session}` : ""}`, [...found, ...seen.violations])
+    if (await page.$(DIALOG_BUTTON)) found.push(...(await checkDialog(page)))
+    report(`${theme} ${size} ${path}${session ? ` as ${session}` : ""}`, found)
   } finally {
     await context.close()
   }
@@ -131,6 +159,7 @@ try {
         for (const entry of PAGES) await checkPage(browser, axe, theme, size, entry)
       }
     }
+    report(`opened ${dialogs} pop-ups`, dialogs ? [] : ["no page had one, so none was checked"])
   } else {
     for (const path of ["/", "/login"]) {
       for (const size of Object.keys(SIZES)) await checkLighthouse(browser, path, size)
