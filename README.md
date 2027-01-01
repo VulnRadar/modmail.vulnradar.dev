@@ -69,7 +69,7 @@ Using the site at modmail.vulnradar.dev is covered by VulnRadar's [terms of serv
 
 ## License
 
-Copyright (C) 2026 the VulnRadar authors. Licensed under the GNU General Public License v3.0 only. The VulnRadar name and logo are not covered by this licence.
+Copyright (C) 2026-2027 the VulnRadar authors. Licensed under the GNU General Public License v3.0 only. The VulnRadar name and logo are not covered by this licence.
 
 See [LICENSE](LICENSE) for the full text. The logo files and images in `public/` are part of that exception, so if you run your own copy, use your own name and logo.
 
