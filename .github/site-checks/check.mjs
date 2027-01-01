@@ -92,12 +92,14 @@ const median = (values) => values.toSorted((a, b) => a - b)[Math.floor(values.le
 
 async function checkLighthouse(browser, path, size) {
   const runs = []
-  for (let run = 0; run < 3; run++) {
+  let failures = 0
+  while (runs.length < 3) {
     const page = await browser.newPage()
     const { lhr } = await lighthouse(new URL(path, base).href, { logLevel: "error" }, size === "desktop" ? desktopConfig : undefined, page)
     await page.close()
-    if (lhr.runtimeError) throw new Error(`${path}: ${lhr.runtimeError.message}`)
-    runs.push(lhr)
+    if (!lhr.runtimeError) runs.push(lhr)
+    // Now and then Lighthouse fails to record a page and asks to be run again.
+    else if (++failures > 2) throw new Error(`${path}: ${lhr.runtimeError.message}`)
   }
   const score = (id) => Math.round(median(runs.map((lhr) => lhr.categories[id].score)) * 100)
   const number = (id) => median(runs.map((lhr) => lhr.audits[id].numericValue))
