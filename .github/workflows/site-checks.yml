@@ -1,0 +1,80 @@
+name: Site checks
+
+# Builds the site, fills a throwaway database with made-up tickets, and opens
+# every page in a browser. A pull request measures its own build. The weekly run
+# also measures the live site, with ordinary page loads only.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "components/**"
+      - "lib/**"
+      - "public/**"
+      - "proxy.ts"
+      - "next.config.mjs"
+      - "postcss.config.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/site-checks/**"
+      - ".github/workflows/site-checks.yml"
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  site:
+    name: Accessibility, layout and speed
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHROME: /usr/bin/google-chrome
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      DATABASE_URL: postgres://checks:checks@localhost:5432/checks
+      DATABASE_SSL: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            .github/site-checks/package-lock.json
+      - run: npm ci
+      - run: npm ci --ignore-scripts
+        working-directory: .github/site-checks
+      - run: npm audit
+        working-directory: .github/site-checks
+      - run: npm run build
+      - name: Start a database with made-up tickets
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -q -c "CREATE USER checks PASSWORD 'checks'" -c "CREATE DATABASE checks OWNER checks"
+          psql -q -v ON_ERROR_STOP=1 "$DATABASE_URL" -f .github/site-checks/seed.sql
+      - name: Start the site
+        run: |
+          npm start > "$RUNNER_TEMP/site.log" 2>&1 &
+          curl -sS --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:3000/login
+      - name: Open every page on phone and desktop, light and dark
+        run: node .github/site-checks/check.mjs pages http://localhost:3000
+      - name: Lighthouse
+        if: ${{ !cancelled() }}
+        run: node .github/site-checks/check.mjs lighthouse http://localhost:3000
+      - name: Lighthouse on the live site
+        if: ${{ !cancelled() && github.event_name != 'pull_request' && github.repository == 'VulnRadar/modmail.vulnradar.dev' }}
+        run: node .github/site-checks/check.mjs lighthouse https://modmail.vulnradar.dev
+      - name: What the site logged
+        if: failure()
+        run: cat "$RUNNER_TEMP/site.log"
